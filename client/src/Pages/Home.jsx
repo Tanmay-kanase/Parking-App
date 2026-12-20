@@ -19,6 +19,7 @@ import Footer from "../components/Footer";
 import HowItWorks from "../components/Howitworks";
 import { useAuth } from "../context/AuthContext";
 import Hero from "../components/Hero";
+import ParkyChatbot from "../components/ParkyChatBot";
 
 const Home = () => {
   const [searchQuery, setSearchQuery] = useState("");
@@ -219,15 +220,18 @@ const Home = () => {
                     </>
                   )}
                 </button>
+                <ParkyChatbot />
               </div>
             </div>
           </motion.div>
+          <ParkyChatbot />
         </section>
       )}
       {/* Hero Section */}
 
       {/* Features Section */}
       <section className="bg-gray-50 dark:bg-gray-900 py-16 px-6 transition-colors duration-300">
+        <ParkyChatbot />{" "}
         <div className="container mx-auto text-center">
           <motion.h2
             initial={{ opacity: 0, y: -20 }}
@@ -338,7 +342,7 @@ const Home = () => {
         </div>
       </section>
       <HowItWorks />
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 };

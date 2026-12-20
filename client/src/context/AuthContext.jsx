@@ -1,60 +1,73 @@
-import axios from "axios";
-import React, { createContext, useContext, useEffect, useState } from "react";
-export const AuthContext = createContext();
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8088";
+
+export const AuthContext = createContext(null);
+
+const readStoredUser = () => {
+  try {
+    const raw = localStorage.getItem("user");
+    return raw && raw !== "undefined" ? JSON.parse(raw) : null;
+  } catch {
+    localStorage.removeItem("user");
+    return null;
+  }
+};
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(readStoredUser);
+
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser && storedUser !== "undefined") {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.log("Failed to parse user:", e);
-      }
-    }
-    setLoading(false);
-  }, []);
+    if (user) localStorage.setItem("user", JSON.stringify(user));
+    else localStorage.removeItem("user");
+  }, [user]);
 
-  const login = async (credentials) => {
-    console.log("credentials : ", credentials);
-
-    const res = await fetch(`/api/users/login`, {
+  const login = useCallback(async (credentials) => {
+    const res = await fetch(`${API_URL}/api/users/login`, {
       method: "POST",
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(credentials),
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       throw new Error(data.message || "Invalid email or password");
     }
-
-    //  localStorage.setItem("token", data.token);
-    localStorage.setItem("user", JSON.stringify(data.user));
     setUser(data.user);
-  };
+  }, []);
 
-  const signup = async (userData) => {
-    setUser(userData);
-  };
+  const signup = useCallback((userData) => setUser(userData), []);
 
-  const logout = async () => {
-    localStorage.clear();
+  const logout = useCallback(async () => {
+    try {
+      await fetch(`${API_URL}/api/users/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // Network error: still log the user out of the UI.
+    }
     setUser(null);
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{ user, login, logout, signup, loading, setUser }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const value = useMemo(
+    () => ({ user, login, logout, signup, setUser }),
+    [user, login, logout, signup],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
+  return ctx;
+};

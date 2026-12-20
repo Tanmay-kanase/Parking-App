@@ -9,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { useAuth } from "../../context/AuthContext";
 import axios from "../../config/axiosInstance";
+import ParkyChatbot from "../../components/ParkyChatBot";
 
 const currencyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -91,6 +92,7 @@ const ParkingHistory = () => {
             fill="none"
             viewBox="0 0 24 24"
           >
+            <ParkyChatbot />
             <circle
               className="opacity-25"
               cx="12"

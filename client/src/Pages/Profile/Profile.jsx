@@ -43,7 +43,6 @@ const Profile = () => {
     fetchData();
   }, [user?.userId, user?.role]);
 
-  
   useEffect(() => {
     const fetchVehicles = async () => {
       try {
@@ -59,9 +58,8 @@ const Profile = () => {
   if (loading || !user) return <p>Loading profile...</p>;
 
   return (
-    
-    <div className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 min-h-screen">
-      <div className="w-full bg-white dark:bg-gray-800 shadow-lg p-8 flex flex-col md:flex-row items-center md:items-start">
+    <div className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+      <div className="w-full dark:bg-gray-800  p-8 flex flex-col md:flex-row items-center md:items-start">
         {/* Left - Profile Image */}
         <div className="w-full md:w-1/3 flex justify-center mb-6 md:mb-0">
           <div className="w-60 h-60 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-yellow-500 dark:border-yellow-400">
